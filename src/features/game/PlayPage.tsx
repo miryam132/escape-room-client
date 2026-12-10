@@ -1,5 +1,5 @@
 import { splitSolvedContent } from "../../lib/solvedImage";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { Link, useParams } from "react-router-dom";
 import { errorMessage } from "../../api/client";
@@ -38,6 +38,33 @@ function Board({ room, game }: { room: RoomSummary; game: Game }) {
   const celebrate = isCompleted && startedActive && !celebrationClosed;
   const finalId = game.hotspots.find((h) => h.isFinal)?.id ?? null;
   const seconds = useElapsed(game.startedAt, game.completedAt);
+  const remaining = Math.max(0, 15 * 60 - seconds);
+  const timedOut = !isCompleted && remaining === 0;
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState("");
+
+  useEffect(() => {
+    const sync = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
+  async function toggleFullscreen() {
+    setFullscreenError("");
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        setFullscreenError("הדפדפן הזה אינו תומך במסך מלא.");
+      }
+    } catch {
+      setFullscreenError("לא ניתן לעבור למסך מלא כרגע.");
+    }
+  }
+
+  const timeIsUp = () => !isCompleted &&
+    Date.now() >= new Date(game.startedAt).getTime() + 15 * 60 * 1000;
 
   const hotspot = useOpenHotspot(room.id, isCompleted ? finalId : selectedId);
   const submit = useSubmitAnswer(room.id);
@@ -45,13 +72,14 @@ function Board({ room, game }: { room: RoomSummary; game: Game }) {
   const restart = useRestartGame(room.id);
 
   function open(id: string) {
+    if (timeIsUp()) return;
     setSelectedId(id);
     setAnswer("");
     setFeedback(null);
   }
 
   function checkAnswer() {
-    if (!selectedId) return;
+    if (!selectedId || timeIsUp()) return;
     submit.mutate(
       { hotspotId: selectedId, answer, revision: game.revision },
       {
@@ -70,7 +98,7 @@ function Board({ room, game }: { room: RoomSummary; game: Game }) {
   }
 
   function showHint() {
-    if (!selectedId) return;
+    if (!selectedId || timeIsUp()) return;
     const id = selectedId;
     hint.mutate(id, {
       onSuccess: ({ hint: text }) =>
@@ -94,10 +122,17 @@ function Board({ room, game }: { room: RoomSummary; game: Game }) {
             </Link>
             <h1>{room.title}</h1>
           </div>
-          <div className="hud-timer" aria-label="זמן במשחק">
+          <div className={`hud-timer ${remaining <= 60 && !isCompleted ? "timer-warning" : ""}`} aria-label="זמן שנותר">
             <Icon name="clock" size={20} />
-            <span className="mono">{formatTime(seconds)}</span>
+            <span className="mono">{formatTime(remaining)}</span>
           </div>
+        </div>
+
+        <div className="play-controls">
+          <button type="button" className="btn btn-ghost" onClick={toggleFullscreen} aria-pressed={isFullscreen}>
+            {isFullscreen ? "יציאה ממסך מלא" : "מסך מלא"}
+          </button>
+          {fullscreenError && <p role="alert">{fullscreenError}</p>}
         </div>
 
         <div className="hud-bottom">
@@ -134,9 +169,21 @@ function Board({ room, game }: { room: RoomSummary; game: Game }) {
           imageUrl={room.imageUrl}
           alt={room.title}
           hotspots={game.hotspots}
-          onHotspotClick={(h) => !isCompleted && open(h.id)}
+          onHotspotClick={(h) => !isCompleted && !timedOut && open(h.id)}
         />
       </div>
+
+      {timedOut && (
+        <section className="time-expired card" role="status">
+          <h2>הזמן נגמר</h2>
+          <p>15 הדקות הסתיימו. תוכל להתחיל מחדש ולנסות שוב.</p>
+          <button type="button" className="btn btn-primary" disabled={restart.isPending}
+            onClick={() => restart.mutate(game.revision)}>התחל מחדש</button>
+          {" "}
+          <Link to="/rooms" className="btn btn-ghost">חזרה לחדרים</Link>
+          {restart.isError && <p role="alert">{errorMessage(restart.error)}</p>}
+        </section>
+      )}
 
       {isCompleted ? (
         <section role="status" className="victory">
@@ -186,7 +233,7 @@ function Board({ room, game }: { room: RoomSummary; game: Game }) {
           {restart.isError && <p role="alert">{errorMessage(restart.error)}</p>}
           <Leaderboard roomId={room.id} />
         </section>
-      ) : selectedId ? (
+      ) : selectedId && !timedOut ? (
         hotspot.isPending ? (
           <PanelFrame title="טוען" onClose={closePanel}>
             <Loading />

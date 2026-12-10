@@ -623,3 +623,23 @@
 .room-image-container.hidden-hotspots .hotspot:not(:focus-visible) {
   opacity: 0;
 }
+
+/* Fifteen-minute room countdown and fullscreen controls. */
+.play-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+}
+.hud-timer.timer-warning {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.time-expired {
+  text-align: center;
+}
+:root:fullscreen {
+  overflow-y: auto;
+  background: #0b1020;
+}
