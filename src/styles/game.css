@@ -615,3 +615,11 @@
 .victory-dialog .victory-stats .mono {
   font-size: 1.6rem;
 }
+
+/* Search room objects without revealing hotspot locations on hover. */
+.room-image-container.hidden-hotspots .hotspot {
+  cursor: default;
+}
+.room-image-container.hidden-hotspots .hotspot:not(:focus-visible) {
+  opacity: 0;
+}
