@@ -49,6 +49,7 @@ export const roomSchema = z
     difficulty: z.enum(DIFFICULTIES),
     imageUrl: z.string().min(1, "יש להעלות תמונה"),
     imageKey: z.string(),
+    isPrivate: z.boolean().optional(),
     hotspots: z.array(hotspotSchema),
   })
   .superRefine(({ hotspots }, ctx) => {

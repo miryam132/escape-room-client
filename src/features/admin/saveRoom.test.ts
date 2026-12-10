@@ -188,3 +188,8 @@ describe("saveRoom", () => {
     ]);
   });
 });
+
+it("includes privacy when creating a room", async () => {
+  await saveRoom(null, { ...form([]), isPrivate: true });
+  expect(api.createRoom).toHaveBeenCalledWith(expect.objectContaining({ isPrivate: true }));
+});

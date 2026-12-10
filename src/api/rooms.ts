@@ -18,6 +18,7 @@ export type RoomPayload = {
   difficulty: string;
   imageUrl: string;
   imageKey: string | null;
+  isPrivate?: boolean;
 };
 
 export type HotspotPayload = Omit<AdminHotspot, "id" | "roomId">;
@@ -33,7 +34,7 @@ export const getRoom = (id: string) => request<RoomSummary>(`/rooms/${id}`);
 export const getAdminRoom = (id: string) => request<AdminRoom>(`/admin/rooms/${id}`);
 
 export const createRoom = (room: RoomPayload) =>
-  request<{ room: EscapeRoom }>("/admin/rooms", { method: "POST", body: room });
+  request<EscapeRoom>("/admin/rooms", { method: "POST", body: room }).then((room) => ({ room }));
 
 export const updateRoom = (id: string, changes: Partial<RoomPayload>) =>
   request<{ room: EscapeRoom; progressReset: boolean }>(`/admin/rooms/${id}`, {

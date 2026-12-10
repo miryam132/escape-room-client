@@ -10,6 +10,8 @@ export interface EscapeRoom {
   difficulty: Difficulty;
   imageUrl: string;
   imageKey?: string | null;
+  isPrivate?: boolean;
+  ownerId?: string | null;
   revision: number;
   createdAt: string;
   updatedAt: string;

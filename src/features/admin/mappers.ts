@@ -44,6 +44,7 @@ export const toRoomPayload = (v: RoomFormValues): RoomPayload => ({
   difficulty: v.difficulty,
   imageUrl: v.imageUrl,
   imageKey: v.imageKey || null,
+  isPrivate: v.isPrivate ?? false,
 });
 
 /** Content fields only. Dependencies and the final flag are saved in separate steps (see saveRoom). */

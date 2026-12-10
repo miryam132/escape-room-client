@@ -51,6 +51,7 @@ export default function AdminRooms() {
               <span className="badges">
                 <Badge text={DIFFICULTY_LABELS[room.difficulty]} tone={room.difficulty} />
                 <Badge text={room.category} />
+                {room.isPrivate && <Badge text="פרטי" />}
               </span>
               {!room.isPlayable && <em className="warn">לא ניתן לשחק: חסרה חידה סופית</em>}
             </div>

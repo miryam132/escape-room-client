@@ -35,6 +35,7 @@ export default function EditRoom() {
     difficulty,
     imageUrl,
     imageKey: imageKey ?? "",
+    isPrivate: room.data.isPrivate ?? false,
     hotspots: hotspots.map(toHotspotFormValues),
   };
 

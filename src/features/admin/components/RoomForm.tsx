@@ -29,6 +29,7 @@ const EMPTY_ROOM: RoomFormValues = {
   imageUrl: "",
   imageKey: "",
   hotspots: [],
+  isPrivate: false,
 };
 
 export default function RoomForm({ initialValues, onSave }: RoomFormProps) {
@@ -80,6 +81,10 @@ export default function RoomForm({ initialValues, onSave }: RoomFormProps) {
       >
         <section className="card form-section">
           <h2>פרטי החדר</h2>
+          <label>
+            <input type="checkbox" {...register("isPrivate")} />
+            {"חדר פרטי — רק אתה יכול לראות ולשחק בו"}
+          </label>
           <Field id="title" label="שם החדר" error={errors.title?.message}>
             <input id="title" {...register("title")} />
           </Field>
