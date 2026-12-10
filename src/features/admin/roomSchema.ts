@@ -18,6 +18,7 @@ const hotspotSchema = z
     answer: z.string(),
     hint: z.string(),
     solvedContent: z.string(),
+    solvedImageUrl: z.union([z.literal(""), z.url().max(2048).regex(/^https:\/\/[^\s)]+$/, "כתובת תמונה לא תקינה")]).optional(),
     prerequisiteId: z.string(),
     lockedMessage: z.string(),
     isFinal: z.boolean(),

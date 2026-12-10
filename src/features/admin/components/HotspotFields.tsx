@@ -7,9 +7,11 @@ type Props = {
   hotspots: HotspotFormValues[];
   register: UseFormRegister<RoomFormValues>;
   errors?: FieldErrors<HotspotFormValues>;
+  onSolvedImage: (file: File | undefined, index: number) => void;
+  isUploadingSolvedImage: boolean;
 };
 
-export default function HotspotFields({ index, hotspots, register, errors }: Props) {
+export default function HotspotFields({ index, hotspots, register, errors, onSolvedImage, isUploadingSolvedImage }: Props) {
   const name = `hotspots.${index}` as const;
   const id = (suffix: string) => `hotspot-${suffix}-${index}`;
   const current = hotspots[index];
@@ -67,6 +69,16 @@ export default function HotspotFields({ index, hotspots, register, errors }: Pro
           >
             <textarea id={id("solved")} rows={3} {...register(`${name}.solvedContent`)} />
           </Field>
+
+          {current?.isFinal && (
+            <Field id={id("solved-image")} label="תמונה אחרי הפתרון (לא חובה)" error={errors?.solvedImageUrl?.message}>
+              <input id={id("solved-image")} type="file" accept="image/jpeg,image/png,image/webp"
+                disabled={isUploadingSolvedImage}
+                onChange={(e) => onSolvedImage(e.target.files?.[0], index)} />
+              {isUploadingSolvedImage && <p role="status">מעלה תמונה...</p>}
+              {current.solvedImageUrl && <img src={current.solvedImageUrl} alt="תצוגה מקדימה של תמונת הפתרון" style={{ maxWidth: "100%", maxHeight: 220 }} />}
+            </Field>
+          )}
 
           <Field
             id={id("requires")}

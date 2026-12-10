@@ -1,3 +1,4 @@
+import { splitSolvedContent } from "../../lib/solvedImage";
 import { useState } from "react";
 import type { CSSProperties } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -80,6 +81,7 @@ function Board({ room, game }: { room: RoomSummary; game: Game }) {
 
   const progress = game.totalPuzzles ? (game.solvedCount / game.totalPuzzles) * 100 : 0;
   const closePanel = () => setSelectedId(null);
+  const finalContent = splitSolvedContent(hotspot.data?.content ?? "");
 
   return (
     <div className="play">
@@ -147,7 +149,11 @@ function Board({ room, game }: { room: RoomSummary; game: Game }) {
             <Icon name="door" size={34} />
           </span>
           <h2>כל הכבוד! השלמת את החדר</h2>
-          {hotspot.data?.content && <p className="victory-text">{hotspot.data.content}</p>}
+          {finalContent.text && <p className="victory-text">{finalContent.text}</p>}
+          {finalContent.imageUrl && (
+            <img src={finalContent.imageUrl} alt="תמונה לאחר פתרון החידה הסופית"
+              style={{ display: "block", maxWidth: "100%", maxHeight: "60vh", objectFit: "contain", margin: "1rem auto" }} />
+          )}
           <ul className="victory-stats">
             <li>
               <span className="mono">{formatTime(seconds)}</span>
@@ -219,7 +225,11 @@ function Board({ room, game }: { room: RoomSummary; game: Game }) {
             <Icon name="door" size={34} />
           </span>
           <h2>כל הכבוד! השלמת את החדר</h2>
-          {hotspot.data?.content && <p className="victory-text">{hotspot.data.content}</p>}
+          {finalContent.text && <p className="victory-text">{finalContent.text}</p>}
+          {finalContent.imageUrl && (
+            <img src={finalContent.imageUrl} alt="תמונה לאחר פתרון החידה הסופית"
+              style={{ display: "block", maxWidth: "100%", maxHeight: "60vh", objectFit: "contain", margin: "1rem auto" }} />
+          )}
           <ul className="victory-stats">
             <li>
               <span className="mono">{formatTime(seconds)}</span>

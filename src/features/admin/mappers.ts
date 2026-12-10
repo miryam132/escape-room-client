@@ -1,3 +1,4 @@
+import { joinSolvedContent, splitSolvedContent } from "../../lib/solvedImage";
 import type { z } from "zod";
 import type { HotspotPayload, RoomPayload } from "../../api/rooms";
 import type { AdminHotspot } from "../../types/hotspot";
@@ -15,6 +16,7 @@ export const EMPTY_HOTSPOT: Omit<HotspotFormValues, "id" | "xpercent" | "ypercen
   answer: "",
   hint: "",
   solvedContent: "",
+  solvedImageUrl: "",
   prerequisiteId: "",
   lockedMessage: "",
   isFinal: false,
@@ -31,7 +33,8 @@ export const toHotspotFormValues = (h: AdminHotspot): HotspotFormValues => ({
   answerType: h.answerType ?? "text",
   answer: h.answer ?? "",
   hint: h.hint ?? "",
-  solvedContent: h.solvedContent ?? "",
+  solvedContent: splitSolvedContent(h.solvedContent ?? "").text,
+  solvedImageUrl: splitSolvedContent(h.solvedContent ?? "").imageUrl,
   prerequisiteId: h.prerequisiteId ?? "",
   lockedMessage: h.lockedMessage ?? "",
   isFinal: h.isFinal,
@@ -77,6 +80,6 @@ export function toContentPayload(
     answerType: h.answerType,
     answer: h.answer.trim(),
     hint: h.hint.trim() || null,
-    solvedContent: h.solvedContent.trim(),
+    solvedContent: joinSolvedContent(h.solvedContent.trim(), h.isFinal ? h.solvedImageUrl?.trim() ?? "" : ""),
   };
 }

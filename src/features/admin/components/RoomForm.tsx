@@ -35,6 +35,7 @@ const EMPTY_ROOM: RoomFormValues = {
 export default function RoomForm({ initialValues, onSave }: RoomFormProps) {
   const [feedback, setFeedback] = useState("");
   const upload = useUploadImage();
+  const solvedImageUpload = useUploadImage();
 
   const {
     register,
@@ -63,7 +64,22 @@ export default function RoomForm({ initialValues, onSave }: RoomFormProps) {
     }
   }
 
+  async function handleSolvedImage(file: File | undefined, index: number) {
+    if (!file) return;
+    const hotspotId = hotspots[index]?.id;
+    setFeedback("");
+    try {
+      const { imageUrl } = await solvedImageUpload.mutateAsync(file);
+      if (hotspots[index]?.id === hotspotId) {
+        setValue(`hotspots.${index}.solvedImageUrl`, imageUrl, { shouldValidate: true, shouldDirty: true });
+      }
+    } catch (error) {
+      setFeedback(errorMessage(error, "העלאת תמונת הפתרון נכשלה"));
+    }
+  }
+
   async function onSubmit(data: RoomFormValues) {
+    if (upload.isPending || solvedImageUpload.isPending) return;
     setFeedback("");
     try {
       await onSave(data);
@@ -160,13 +176,15 @@ export default function RoomForm({ initialValues, onSave }: RoomFormProps) {
               index={index}
               hotspots={hotspots}
               register={register}
+              onSolvedImage={handleSolvedImage}
+              isUploadingSolvedImage={solvedImageUpload.isPending}
               errors={errors.hotspots?.[index]}
             />
           ))}
         </div>
 
         <div className="form-actions">
-          <button type="submit" className="btn btn-primary btn-lg">
+          <button type="submit" className="btn btn-primary btn-lg" disabled={upload.isPending || solvedImageUpload.isPending}>
             {isSubmitting ? "שומר..." : "שמור חדר"}
           </button>
         </div>
