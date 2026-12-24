@@ -1,5 +1,4 @@
 ## Web Link - https://escape-room-client.onrender.com
-# Admin - Email: admin@escape-room.com | Password: securepassword
 
 # Mysteria – Escape Rooms
 
